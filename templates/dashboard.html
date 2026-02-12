@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmoDetect AI | Emotion Recognition Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --accent: #f72585;
+            --accent-light: hsl(326, 88%, 62%);
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light),var(--accent));
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            .tagline {
+                font-size: 1rem;
+            }
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .upload-section:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--gray);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: var(--primary);
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .upload-area.dragover i {
+            transform: scale(1.1);
+            color: var(--secondary);
+        }
+
+        .upload-area h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .upload-area p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .browse-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .browse-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .preview-container {
+            margin-top: 30px;
+            display: none;
+            text-align: center;
+        }
+
+        .preview-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .preview-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        .preview-title i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+        .image-preview {
+            width: 100%;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        .detection-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            animation: slideInRight 0.8s ease-out 0.2s both;
+        }
+
+        .detection-section:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+        }
+
+        .detect-btn {
+            width: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .detect-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .detect-btn:active {
+            transform: translateY(0);
+        }
+
+        .detect-btn:disabled {
+            background: var(--gray-light);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .detect-btn i {
+            animation: pulse 2s infinite;
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emotion-display {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%);
+            border-radius: var(--radius);
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .emotion-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+
+        .confidence {
+            font-size: 1rem;
+            color: var(--gray);
+        }
+
+        .emotion-visual {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 120px;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .emotion-bar {
+            width: 40px;
+            background: var(--primary);
+            border-radius: 8px 8px 0 0;
+            transition: height 1s ease-out;
+            position: relative;
+        }
+
+        .emotion-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .emotion-bar.happy {
+            background-color: var(--success);
+        }
+
+        .emotion-bar.sad {
+            background-color: #3b82f6;
+        }
+
+        .emotion-bar.angry {
+            background-color: var(--danger);
+        }
+
+        .emotion-bar.neutral {
+            background-color: var(--warning);
+        }
+
+        .emotion-bar.surprised {
+            background-color: #8b5cf6;
+        }
+
+        .emotion-bar.disgusted {
+            background-color: #84cc16;
+        }
+
+        .emotion-bar.fearful {
+            background-color: #7c3aed;
+        }
+
+        .emotion-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            padding: 20px;
+            width: 100%;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .loading.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(99, 102, 241, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .upload-area.dragover .upload-icon {
+            animation: bounce 0.5s ease infinite;
+        }
+
+        .instructions {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        .instructions h3 {
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+            color: var(--gray);
+            list-style-type: none;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .instructions i {
+            color: var(--primary);
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-smile-beam"></i>
+                </div>
+                <h1>EmoDetect AI</h1>
+            </div>
+            <p class="tagline">Advanced emotion detection using artificial intelligence. Upload a photo to analyze
+                facial expressions.</p>
+        </header>
+
+        <main class="dashboard">
+            <section class="upload-section">
+                <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Upload Your Photo</h2>
+
+                <div class="upload-area" id="dropArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <h3>Drag & Drop Your Image</h3>
+                    <p>Supported formats: JPG, PNG, WEBP (Max size: 5MB)</p>
+                    <div class="browse-btn" id="browseBtn">Browse Files</div>
+                <form action="/detect" method="post" enctype="multipart/form-data" id="uploadForm">
+                    <input type="file" id="fileInput" class="file-input" accept="image/*" required name="image">
+                </form>
+                </div>
+
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>Uploading your image...</p>
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <h3 class="preview-title"><i class="fas fa-image"></i> Image Preview</h3>
+                    <img id="imagePreview" class="image-preview" alt="Preview">
+                </div>
+
+                <button class="detect-btn" id="detectBtn">
+                    <i class="fas fa-wand-magic-sparkles"></i> Detect Emotion
+                </button>
+            </section>
+
+        </main>
+
+        <div class="instructions">
+            <h3><i class="fas fa-lightbulb"></i> How to use EmoDetect AI</h3>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> Upload a clear photo of a face (preferably looking directly at
+                    the camera)</li>
+                <li><i class="fas fa-check-circle"></i> Ensure good lighting and minimal obstructions (glasses, hats,
+                    etc.)</li>
+                <li><i class="fas fa-check-circle"></i> Our AI will analyze facial features to detect emotions</li>
+            </ul>
+        </div>
+        <footer>
+            <p>EmoDetect AI &copy;
+                <script>document.write(new Date().getFullYear())</script> | Advanced Emotion Recognition Technology
+            </p>
+            <p>This tool uses artificial intelligence to detect emotions from facial expressions.</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const browseBtn = document.getElementById('browseBtn');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const detectBtn = document.getElementById('detectBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const emotionLegend = document.getElementById('emotionLegend');
+
+        // Emotion data for demonstration
+        const emotionData = {
+            happy: { value: 92, color: 'success', label: 'Happy', icon: 'fa-smile' },
+            sad: { value: 45, color: 'blue', label: 'Sad', icon: 'fa-sad-tear' },
+            angry: { value: 28, color: 'danger', label: 'Angry', icon: 'fa-angry' },
+            neutral: { value: 75, color: 'warning', label: 'Neutral', icon: 'fa-meh' },
+            surprised: { value: 62, color: 'violet', label: 'Surprised', icon: 'fa-surprise' },
+            disgusted: { value: 18, color: 'green', label: 'Disgusted', icon: 'fa-grimace' },
+            fearful: { value: 34, color: 'purple', label: 'Fearful', icon: 'fa-flushed' }
+        };
+
+        // Event Listeners
+        browseBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag and drop events
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight() {
+            dropArea.classList.add('dragover');
+        }
+
+        function unhighlight() {
+            dropArea.classList.remove('dragover');
+        }
+
+        dropArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            console.log(fileInput.files);
+             
+            handleFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            handleFiles(files);
+        }
+
+        function handleFiles(files) {
+            loadingIndicator.classList.add('active')
+            if (files.length === 0) return;
+
+            const file = files[0];
+
+            // Check if file is an image
+            if (!file.type.match('image.*')) {
+                alert('Please upload an image file (JPG, PNG, WEBP)');
+                return;
+            }
+
+            // Check file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size should be less than 5MB');
+                return;
+            }
+
+            // Preview the image
+            const reader = new FileReader();
+            // detectBtn.disabled = false;
+
+
+            // Scroll to results
+
+
+
+            reader.onload = function (e) {
+                imagePreview.src = e.target.result;
+                loadingIndicator.classList.remove('active');
+                previewContainer.classList.add('active');
+                previewContainer.scrollIntoView({ behavior: 'smooth' });
+
+                //resultsContainer.classList.remove('active');
+
+            };
+            reader.onerror = function () {
+                alert('Error reading file');
+            };
+
+
+            reader.readAsDataURL(file);
+        }
+
+        // Detect emotion button
+        detectBtn.addEventListener('click', () => {
+            if (!imagePreview.src || imagePreview.src === '') {
+                alert('Please upload an image first');
+                return;
+            }
+            detectBtn.disabled = true;
+            uploadForm.submit();
+        });
+    </script>
+</body>
+
+</html>
